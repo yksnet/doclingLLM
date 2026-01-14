@@ -1,0 +1,7 @@
+{
+  "name": "Docling Blueprint Vectorizer",
+  "description": "Интеллектуальная декомпозиция и векторизация PDF-чертежей формата A4 на базе AI.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
