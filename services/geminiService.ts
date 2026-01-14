@@ -1,4 +1,3 @@
-
 import { GoogleGenAI, Type } from "@google/genai";
 import { DrawingSegment, ProcessingResult } from "../types";
 
@@ -60,14 +59,14 @@ export async function processBlueprint(base64Image: string): Promise<ProcessingR
     
     ШРИФТЫ И ЦВЕТА:
     - Используйте font-family="Times New Roman", serif для всех текстовых элементов.
-    - Все линии и текст должны быть ЧЕРНЫМИ (#000000) или темно-серыми.
+    - Все линии и текст должны быть ЧЕРНЫМИ (#000000).
     
     СТРУКТУРА СЛОЕВ (используйте <g id="...">):
     1. <g id="layer-graphic">: Точная трассировка контуров детали. Цвет: #000000, stroke-width: 0.4.
     2. <g id="layer-dimension">: Размерные линии и значения. Цвет: #000000, stroke-width: 0.25.
-    3. <g id="layer-text">: Все текстовые блоки. Цвет: #000000, font-size: 10.
+    3. <g id="layer-text">: Все текстовые блоки. Цвет: #000000, font-size: 10pt.
     4. <g id="layer-callout">: Линии-выноски. Цвет: #000000.
-    5. <g id="layer-frame">: Рамка листа. Цвет: #333333.
+    5. <g id="layer-frame">: Рамка листа. Цвет: #000000.
     
     ViewBox: "0 0 210 297". Верните только чистый SVG код.
   `;
@@ -84,7 +83,7 @@ export async function processBlueprint(base64Image: string): Promise<ProcessingR
 
   const rawVectorText = vectorResponse.text || "";
   const svgMatch = rawVectorText.match(/<svg[\s\S]*?<\/svg>/);
-  const vectorSvg = svgMatch ? svgMatch[0] : `<svg viewBox="0 0 210 297"><text x="10" y="50" font-family="Times New Roman" font-size="10" fill="#000000">Ошибка генерации</text></svg>`;
+  const vectorSvg = svgMatch ? svgMatch[0] : `<svg viewBox="0 0 210 297"><text x="10" y="50" font-family="Times New Roman" font-size="10pt" fill="#000000">Ошибка генерации</text></svg>`;
 
   return {
     segments: analysis.segments || [],

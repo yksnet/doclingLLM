@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { DrawingSegment } from '../types';
 
@@ -44,7 +43,7 @@ export const BlueprintViewer: React.FC<BlueprintViewerProps> = ({ image, segment
         })}
       </svg>
       
-      <div className="absolute top-4 left-4 flex gap-4 bg-white/95 backdrop-blur-md px-4 py-2 rounded-lg border border-slate-200 shadow-sm" style={{ fontSize: '10px' }}>
+      <div className="absolute top-4 left-4 flex gap-4 bg-white/95 backdrop-blur-md px-4 py-2 rounded-lg border border-slate-200 shadow-sm" style={{ fontSize: '10pt' }}>
         <div className="flex items-center gap-2 font-bold uppercase">
           <div className="w-2 h-2 rounded-full bg-cyan-600"></div> РАЗМЕРЫ
         </div>

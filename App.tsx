@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { processBlueprint } from './services/geminiService';
 import { DrawingSegment, ProcessingResult, ProcessStatus } from './types';
@@ -48,14 +47,41 @@ function App() {
     }
   };
 
+  const downloadXml = () => {
+    if (!result) return;
+    
+    let xmlContent = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xmlContent += '<DrawingDecomposition>\n';
+    xmlContent += `  <Summary>${result.summary}</Summary>\n`;
+    xmlContent += '  <Segments>\n';
+    
+    result.segments.forEach(seg => {
+      xmlContent += `    <Segment id="${seg.id}" type="${seg.type}">\n`;
+      xmlContent += `      <Content>${seg.content || ''}</Content>\n`;
+      xmlContent += `      <BBox x="${seg.bbox[0]}" y="${seg.bbox[1]}" width="${seg.bbox[2]}" height="${seg.bbox[3]}" />\n`;
+      xmlContent += '    </Segment>\n';
+    });
+    
+    xmlContent += '  </Segments>\n';
+    xmlContent += '</DrawingDecomposition>';
+
+    const blob = new Blob([xmlContent], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'blueprint-decomposition.xml';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8 text-black" style={{ fontSize: '10px' }}>
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-8">
+    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8 text-black" style={{ fontSize: '10pt', fontFamily: '"Times New Roman", Times, serif' }}>
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black pb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-3">
             Docling <span className="text-black">Vectorize</span>
           </h1>
-          <p className="text-black opacity-70">Система декомпозиции и векторизации чертежей формата A4.</p>
+          <p className="text-black">Система декомпозиции и векторизации чертежей формата A4.</p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -68,7 +94,7 @@ function App() {
       </header>
 
       {status !== ProcessStatus.IDLE && status !== ProcessStatus.COMPLETED && status !== ProcessStatus.ERROR && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-16 flex flex-col items-center justify-center space-y-6 shadow-sm">
+        <div className="bg-white border border-black rounded-2xl p-16 flex flex-col items-center justify-center space-y-6 shadow-sm">
           <div className="flex space-x-2">
             <div className="w-3 h-3 bg-black rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
             <div className="w-3 h-3 bg-black rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
@@ -87,16 +113,16 @@ function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="lg:col-span-8 space-y-6">
             <div className="flex items-center justify-between">
-              <div className="flex p-1 bg-white border border-slate-200 rounded-xl shadow-sm">
+              <div className="flex p-1 bg-white border border-black rounded-xl shadow-sm">
                 <button 
                   onClick={() => setActiveTab('original')}
-                  className={`px-5 py-2 rounded-lg font-bold transition-all ${activeTab === 'original' ? 'bg-black text-white shadow-md' : 'text-zinc-500 hover:text-black'}`}
+                  className={`px-5 py-2 rounded-lg font-bold transition-all ${activeTab === 'original' ? 'bg-black text-white shadow-md' : 'text-black hover:bg-zinc-100'}`}
                 >
                   Декомпозиция
                 </button>
                 <button 
                   onClick={() => setActiveTab('vector')}
-                  className={`px-5 py-2 rounded-lg font-bold transition-all ${activeTab === 'vector' ? 'bg-black text-white shadow-md' : 'text-zinc-500 hover:text-black'}`}
+                  className={`px-5 py-2 rounded-lg font-bold transition-all ${activeTab === 'vector' ? 'bg-black text-white shadow-md' : 'text-black hover:bg-zinc-100'}`}
                 >
                   Векторный SVG
                 </button>
@@ -111,11 +137,21 @@ function App() {
           </div>
 
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 h-[600px] flex flex-col shadow-lg">
-              <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
-                <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                Составные части
-              </h2>
+            <div className="bg-white border border-black rounded-2xl p-6 h-[600px] flex flex-col shadow-lg">
+              <div className="flex items-center justify-between mb-6 border-b border-black pb-2">
+                <h2 className="text-lg font-bold flex items-center gap-2">
+                  <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                  Составные части
+                </h2>
+                <button 
+                  onClick={downloadXml}
+                  className="bg-white hover:bg-zinc-100 text-black px-3 py-1.5 rounded-lg text-[11px] font-bold border border-black transition-all flex items-center gap-2"
+                  title="Скачать описание в XML"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  XML
+                </button>
+              </div>
               
               <div className="flex flex-wrap gap-2 mb-6">
                 {['all', 'dimension', 'text', 'graphic', 'frame'].map((type) => (
@@ -125,7 +161,7 @@ function App() {
                     className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase transition-all border ${
                       (filterType === type || (filterType === null && type === 'all'))
                         ? 'bg-black border-black text-white'
-                        : 'bg-slate-50 border-slate-200 text-zinc-500 hover:border-black hover:text-black'
+                        : 'bg-white border-black text-black hover:bg-zinc-100'
                     }`}
                   >
                     {type === 'all' ? 'Все' : type}
@@ -139,13 +175,13 @@ function App() {
                   .map(seg => (
                     <div 
                       key={seg.id}
-                      className="bg-slate-50 border border-slate-100 p-3 rounded-xl hover:border-black transition-colors"
+                      className="bg-white border border-zinc-300 p-3 rounded-xl hover:border-black transition-colors"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-black opacity-60">{seg.type}</span>
-                        <span className="text-zinc-400 text-[9px] font-mono">ID: {seg.id.slice(0,4)}</span>
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-black">{seg.type}</span>
+                        <span className="text-black text-[9px] font-mono">ID: {seg.id.slice(0,4)}</span>
                       </div>
-                      <p className="font-bold leading-tight">
+                      <p className="font-bold leading-tight text-black">
                         {seg.content || "Без описания"}
                       </p>
                     </div>
@@ -153,21 +189,21 @@ function App() {
               </div>
             </div>
             
-            <div className="bg-zinc-100 border border-zinc-200 rounded-2xl p-5">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest mb-2">Резюме анализа</h3>
-              <p className="leading-relaxed italic">{result.summary}</p>
+            <div className="bg-white border border-black rounded-2xl p-5 shadow-md">
+              <h3 className="text-[10px] font-bold uppercase tracking-widest mb-2 border-b border-black pb-1">Резюме анализа</h3>
+              <p className="leading-relaxed italic text-black">{result.summary}</p>
             </div>
           </div>
         </div>
       )}
 
       {status === ProcessStatus.IDLE && (
-        <div className="flex flex-col items-center justify-center py-32 border-2 border-dashed border-slate-200 rounded-[2.5rem] bg-white shadow-sm">
-          <div className="w-20 h-20 bg-zinc-100 flex items-center justify-center rounded-full mb-6">
+        <div className="flex flex-col items-center justify-center py-32 border-2 border-dashed border-black rounded-[2.5rem] bg-white shadow-sm">
+          <div className="w-20 h-20 bg-zinc-100 border border-black flex items-center justify-center rounded-full mb-6">
             <svg className="w-10 h-10 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
           </div>
-          <h3 className="text-xl font-bold mb-2">Загрузите отсканированный чертеж</h3>
-          <p className="text-zinc-500 text-center max-w-xs">Docling автоматически разделит его на текст, размеры и графику, сформировав векторный файл.</p>
+          <h3 className="text-xl font-bold mb-2 text-black">Загрузите отсканированный чертеж</h3>
+          <p className="text-black text-center max-w-xs">Docling автоматически разделит его на текст, размеры и графику, сформировав векторный файл.</p>
         </div>
       )}
     </div>

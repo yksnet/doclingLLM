@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 interface VectorViewProps {
@@ -34,20 +33,20 @@ export const VectorView: React.FC<VectorViewProps> = ({ svgContent }) => {
     .replace(/<svg/, `<svg className="w-full h-full" style="background: transparent;"`);
 
   return (
-    <div className="flex flex-col gap-4 h-full text-black" style={{ fontSize: '10px' }}>
-      <div className="flex flex-wrap gap-2 p-3 bg-white border border-slate-200 rounded-xl shadow-sm">
-        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest w-full mb-1 ml-1">Управление слоями</span>
+    <div className="flex flex-col gap-4 h-full text-black" style={{ fontSize: '10pt', fontFamily: '"Times New Roman", Times, serif' }}>
+      <div className="flex flex-wrap gap-2 p-3 bg-white border border-black rounded-xl shadow-sm">
+        <span className="text-[10pt] font-bold text-black uppercase tracking-widest w-full mb-1 ml-1 border-b border-black pb-1">Управление слоями</span>
         {(Object.keys(visibleLayers) as Array<keyof typeof visibleLayers>).map(layer => (
           <button
             key={layer}
             onClick={() => toggleLayer(layer)}
             className={`px-3 py-1.5 rounded-lg font-bold uppercase transition-all flex items-center gap-2 border ${
               visibleLayers[layer] 
-                ? 'bg-zinc-100 border-zinc-300 text-black' 
-                : 'bg-slate-50 border-slate-200 text-zinc-400'
+                ? 'bg-black text-white border-black' 
+                : 'bg-white border-zinc-300 text-black'
             }`}
           >
-            <div className={`w-2 h-2 rounded-full ${visibleLayers[layer] ? 'bg-black' : 'bg-zinc-300'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${visibleLayers[layer] ? 'bg-white' : 'bg-black'}`}></div>
             {layer === 'graphic' ? 'Графика' : 
              layer === 'dimension' ? 'Размеры' : 
              layer === 'text' ? 'Текст' : 
@@ -56,7 +55,7 @@ export const VectorView: React.FC<VectorViewProps> = ({ svgContent }) => {
         ))}
       </div>
 
-      <div className="border border-slate-200 rounded-2xl bg-white blueprint-grid relative p-8 flex-1 flex items-center justify-center overflow-hidden min-h-[500px] shadow-sm">
+      <div className="border border-black rounded-2xl bg-white blueprint-grid relative p-8 flex-1 flex items-center justify-center overflow-hidden min-h-[500px] shadow-sm">
         <style>{generateLayerStyles()}</style>
         <div 
           className="w-full h-full max-h-[700px] flex items-center justify-center"
